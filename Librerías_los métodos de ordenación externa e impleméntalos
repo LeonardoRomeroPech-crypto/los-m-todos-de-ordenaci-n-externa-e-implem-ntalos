@@ -1,0 +1,153 @@
+# ordenamientos_externos.py
+
+import json
+import csv
+import time
+
+
+def leer_archivo(ruta):
+
+    datos = []
+
+    if ruta.endswith(".txt"):
+
+        with open(ruta, "r") as f:
+
+            contenido = f.read()
+
+        contenido = contenido.replace("\n", ",")
+
+        datos = list(
+            map(
+                int,
+                filter(
+                    None,
+                    contenido.split(",")
+                )
+            )
+        )
+
+    elif ruta.endswith(".csv"):
+
+        with open(ruta, newline='') as f:
+
+            lector = csv.reader(f)
+
+            for fila in lector:
+
+                for valor in fila:
+
+                    if valor.strip() != "":
+                        datos.append(int(valor))
+
+    elif ruta.endswith(".json"):
+
+        with open(ruta, "r") as f:
+
+            datos = json.load(f)
+
+    return datos
+
+
+def intercalacion(lista1, lista2, draw):
+
+    fusion = []
+
+    i = 0
+    j = 0
+
+    while i < len(lista1) and j < len(lista2):
+
+        if lista1[i] < lista2[j]:
+
+            fusion.append(lista1[i])
+            i += 1
+
+        else:
+
+            fusion.append(lista2[j])
+            j += 1
+
+        draw(fusion)
+
+        time.sleep(0.3)
+
+    fusion.extend(lista1[i:])
+    fusion.extend(lista2[j:])
+
+    return fusion
+
+
+def fusionar(izq, der, draw):
+
+    resultado = []
+
+    i = 0
+    j = 0
+
+    while i < len(izq) and j < len(der):
+
+        if izq[i] < der[j]:
+
+            resultado.append(izq[i])
+            i += 1
+
+        else:
+
+            resultado.append(der[j])
+            j += 1
+
+    resultado.extend(izq[i:])
+    resultado.extend(der[j:])
+
+    draw(resultado)
+
+    time.sleep(0.3)
+
+    return resultado
+
+
+def merge_sort(lista, draw):
+
+    if len(lista) <= 1:
+        return lista
+
+    medio = len(lista) // 2
+
+    izquierda = merge_sort(lista[:medio], draw)
+
+    derecha = merge_sort(lista[medio:], draw)
+
+    return fusionar(izquierda, derecha, draw)
+
+
+def mezcla_equilibrada(lista, draw):
+
+    bloques = [[x] for x in lista]
+
+    while len(bloques) > 1:
+
+        nuevos = []
+
+        for i in range(0, len(bloques), 2):
+
+            if i + 1 < len(bloques):
+
+                fusion = sorted(
+                    bloques[i] +
+                    bloques[i + 1]
+                )
+
+                nuevos.append(fusion)
+
+                draw(fusion)
+
+                time.sleep(0.3)
+
+            else:
+
+                nuevos.append(bloques[i])
+
+        bloques = nuevos
+
+    return bloques[0]
